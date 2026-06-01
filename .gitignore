@@ -1,0 +1,26 @@
+# Maven build targets
+target/
+**/target/
+*.class
+
+# Log files
+*.log
+logs/
+
+# IDE configurations
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# OS temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local configuration overrides
+.env
+.antigravity/
+.gemini/

@@ -1,0 +1,35 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: tracking-service
+  datasource:
+    url: jdbc:postgresql://postgres:5432/tracking_db
+    username: postgres
+    password: password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: tracking-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: "com.logistics.order.dto.ShipmentCreatedEvent:com.logistics.tracking.dto.ShipmentCreatedEvent"
+
+jwt:
+  secret: dGhpc2lzYW5leHRyZW1lbHlzZWN1cmVhbmRsb25nc2hhMjU2c2VjcmV0a2V5Zm9yeW91cmxvZ2lzdGljc2FwcA==
+  expirationMs: 86400000

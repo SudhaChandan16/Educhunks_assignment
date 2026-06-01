@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics & Shipment Tracking Console</title>
+    <!-- Google Fonts: Outfit and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="header-logo">
+            <span class="logo-icon">🚀</span>
+            <span class="logo-text">APEX <span class="accent-text">LOGISTICS</span></span>
+        </div>
+        <nav class="header-nav">
+            <button id="nav-track-btn" class="nav-link active" onclick="switchTab('tab-track')">Live Tracker</button>
+            <button id="nav-dashboard-btn" class="nav-link" onclick="switchTab('tab-dashboard')">Console Dashboard</button>
+            <button id="nav-logout-btn" class="nav-link logout-btn hide" onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <main class="app-content">
+
+        <!-- TAB 1: LIVE SHIPMENT TRACKER (Publicly Accessible) -->
+        <section id="tab-track" class="tab-panel active">
+            <div class="hero-section text-center">
+                <h1>Real-Time Shipment Tracking</h1>
+                <p class="subtitle">Enter your package tracking number to see the instant live journey checkpoints</p>
+                <div class="search-box">
+                    <input type="text" id="tracker-search-input" placeholder="Enter Tracking Number (e.g., TRK123456789)...">
+                    <button class="btn-primary" onclick="trackShipment()">Search Package</button>
+                </div>
+            </div>
+
+            <!-- Tracking Output -->
+            <div id="tracker-results-container" class="hide">
+                <div class="glass-card tracker-result-card">
+                    <div class="tracker-header">
+                        <div>
+                            <span class="label-heading">Tracking Number</span>
+                            <h2 id="result-tracking-id" class="neon-text">TRK000000000</h2>
+                        </div>
+                        <div class="text-right">
+                            <span class="label-heading">Current Status</span>
+                            <div id="result-current-status" class="status-badge status-created">CREATED</div>
+                        </div>
+                    </div>
+
+                    <div class="tracker-grid">
+                        <!-- Details Panel -->
+                        <div class="tracker-meta-details">
+                            <div class="meta-item">
+                                <span class="meta-label">Consignment Weight</span>
+                                <span id="result-weight" class="meta-value">0.0 kg</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Destination Address</span>
+                                <span id="result-destination" class="meta-value">-</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Assigned Courier</span>
+                                <span id="result-courier" class="meta-value">Unassigned</span>
+                            </div>
+                        </div>
+
+                        <!-- Stepper Timeline -->
+                        <div class="tracker-timeline-wrapper">
+                            <h3 class="section-title">Delivery Journey Timeline</h3>
+                            <div id="timeline-stepper" class="timeline">
+                                <!-- Dynamic timeline items will load here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tracker-error" class="error-msg hide"></div>
+        </section>
+
+
+        <!-- TAB 2: CONSOLE DASHBOARD (Authentication Required) -->
+        <section id="tab-dashboard" class="tab-panel">
+            
+            <!-- Auth Container (Login / Register) -->
+            <div id="auth-container" class="auth-wrapper">
+                <div class="glass-card auth-card">
+                    <div class="auth-tabs">
+                        <button id="auth-tab-login" class="auth-tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
+                        <button id="auth-tab-register" class="auth-tab-btn" onclick="switchAuthMode('register')">Create Account</button>
+                    </div>
+
+                    <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                        <div class="form-group">
+                            <label for="auth-email">Email Address</label>
+                            <input type="email" id="auth-email" required placeholder="name@company.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="auth-password">Password</label>
+                            <input type="password" id="auth-password" required placeholder="••••••••">
+                        </div>
+                        <div class="form-group" id="role-select-group">
+                            <label for="auth-role">Access Portal Role</label>
+                            <select id="auth-role">
+                                <option value="SELLER">Merchant Seller</option>
+                                <option value="DELIVERY_PARTNER">Delivery Partner / Driver</option>
+                                <option value="ADMIN">System Administrator</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="auth-submit-btn" class="btn-primary btn-block">Sign In to Dashboard</button>
+                        <div id="auth-error" class="error-msg hide"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Logged-in Dashboard Area -->
+            <div id="dashboard-container" class="hide">
+                <div class="dashboard-welcome">
+                    <div>
+                        <h1>Console Panel</h1>
+                        <p class="subtitle">Logged in as: <span id="user-email-badge" class="accent-text">-</span> | Portal: <span id="user-role-badge" class="status-badge status-in_transit">-</span></p>
+                    </div>
+                </div>
+
+                <!-- PORTAL A: SELLER PORTAL -->
+                <div id="portal-seller" class="portal-panel hide">
+                    <div class="portal-grid">
+                        
+                        <!-- Create Shipment -->
+                        <div class="glass-card">
+                            <h3 class="card-title">Book New Shipment</h3>
+                            <form id="create-shipment-form" onsubmit="createShipment(event)">
+                                <div class="form-group">
+                                    <label for="ship-buyer">Buyer Email Address</label>
+                                    <input type="email" id="ship-buyer" required placeholder="buyer@example.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ship-weight">Consignment Weight (kg)</label>
+                                    <input type="number" id="ship-weight" step="0.01" required placeholder="1.50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ship-destination">Destination Address</label>
+                                    <textarea id="ship-destination" required placeholder="Flat 402, Block B, Sea Breeze Apartment, Bandra, Mumbai"></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary btn-block">Book Shipment Consignment</button>
+                                <div id="ship-create-status" class="success-msg hide"></div>
+                                <div id="ship-create-error" class="error-msg hide"></div>
+                            </form>
+                        </div>
+
+                        <!-- Webhooks Management -->
+                        <div class="glass-card">
+                            <h3 class="card-title">Webhook Callbacks</h3>
+                            <p class="card-subtitle">Receive real-time JSON webhooks when tracking statuses change.</p>
+                            <form id="webhook-form" onsubmit="registerWebhook(event)">
+                                <div class="form-group">
+                                    <label for="webhook-url">Webhook Receiver URL</label>
+                                    <input type="url" id="webhook-url" required placeholder="https://api.my-ecommerce.com/callbacks">
+                                </div>
+                                <div class="btn-flex">
+                                    <button type="submit" class="btn-primary">Register Callback</button>
+                                    <button type="button" class="btn-secondary" onclick="registerMockWebhook()">Use Offline Mock Webhook</button>
+                                </div>
+                                <div id="webhook-status" class="success-msg hide"></div>
+                                <div id="webhook-error" class="error-msg hide"></div>
+                            </form>
+
+                            <div class="registered-webhooks-list">
+                                <h4>Active Registered Webhooks</h4>
+                                <ul id="active-webhooks-ul">
+                                    <!-- Dynamic webhooks go here -->
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Seller Shipment List -->
+                    <div class="glass-card margin-top-20">
+                        <h3 class="card-title">My Dispatched Consignments</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tracking ID</th>
+                                        <th>Buyer Email</th>
+                                        <th>Weight</th>
+                                        <th>Destination</th>
+                                        <th>Courier Partner</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="seller-shipments-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PORTAL B: DELIVERY PARTNER / DRIVER PORTAL -->
+                <div id="portal-driver" class="portal-panel hide">
+                    <div class="glass-card">
+                        <h3 class="card-title">My Active Consignment Deliveries</h3>
+                        <p class="card-subtitle">List of shipments assigned to you. Click a package to open the Finite State Machine driver cockpit.</p>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tracking ID</th>
+                                        <th>Buyer</th>
+                                        <th>Destination</th>
+                                        <th>Current Status</th>
+                                        <th>Cockpit Controls</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="driver-shipments-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- FSM Cockpit (Modal/Section) -->
+                    <div id="driver-cockpit" class="glass-card margin-top-20 hide">
+                        <div class="cockpit-header">
+                            <div>
+                                <span class="label-heading">Cockpit Control for</span>
+                                <h2 id="cockpit-shipment-id" class="neon-text">TRK000000</h2>
+                            </div>
+                            <div class="text-right">
+                                <span class="label-heading">Current State</span>
+                                <div id="cockpit-current-status" class="status-badge">-</div>
+                            </div>
+                        </div>
+
+                        <div class="fsm-dashboard">
+                            <h4>Enforce FSM Transition Action</h4>
+                            <p class="fsm-helper">Select the next state in accordance with the Delhivery validation matrix. Illegal steps are locked.</p>
+                            
+                            <div class="fsm-actions-container">
+                                <button id="fsm-btn-picked" class="btn-fsm" onclick="triggerFsmTransition('PICKED_UP')">
+                                    <span class="btn-fsm-icon">📦</span> PICKED UP
+                                </button>
+                                <button id="fsm-btn-transit" class="btn-fsm" onclick="triggerFsmTransition('IN_TRANSIT')">
+                                    <span class="btn-fsm-icon">🚚</span> IN TRANSIT
+                                </button>
+                                <button id="fsm-btn-out" class="btn-fsm" onclick="triggerFsmTransition('OUT_FOR_DELIVERY')">
+                                    <span class="btn-fsm-icon">🛵</span> OUT FOR DELIVERY
+                                </button>
+                                <button id="fsm-btn-delivered" class="btn-fsm btn-fsm-success" onclick="triggerFsmTransition('DELIVERED')">
+                                    <span class="btn-fsm-icon">✅</span> DELIVERED
+                                </button>
+                                <button id="fsm-btn-failed" class="btn-fsm btn-fsm-danger" onclick="triggerFsmTransition('FAILED')">
+                                    <span class="btn-fsm-icon">❌</span> FAILED (RETRIAL)
+                                </button>
+                            </div>
+                            <div id="fsm-status" class="success-msg hide"></div>
+                            <div id="fsm-error" class="error-msg hide"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PORTAL C: SYSTEM ADMINISTRATOR PORTAL -->
+                <div id="portal-admin" class="portal-panel hide">
+                    <div class="glass-card">
+                        <h3 class="card-title">All System Consignments (Global Ledger)</h3>
+                        <p class="card-subtitle">Administrate all booked orders, overwrite routes, and assign driver partners.</p>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tracking ID</th>
+                                        <th>Seller</th>
+                                        <th>Buyer Email</th>
+                                        <th>Courier Assigned</th>
+                                        <th>Current Status</th>
+                                        <th>Partner Assign Management</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-shipments-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Webhook Auditor Drawer (Floating Widget) -->
+    <div id="webhook-auditor" class="webhook-drawer">
+        <div class="drawer-header" onclick="toggleDrawer()">
+            <h3>🔌 Webhook Log Auditor</h3>
+            <span id="drawer-arrow">▲</span>
+        </div>
+        <div class="drawer-content">
+            <p class="drawer-desc">Outbound JSON event callbacks sent to seller servers. Click any shipment status update to monitor HTTP responses.</p>
+            <div class="drawer-controls">
+                <input type="text" id="auditor-search-input" placeholder="Search Shipment ID...">
+                <button class="btn-small" onclick="loadAuditorLogs()">Fetch Logs</button>
+            </div>
+            <div class="drawer-logs-container">
+                <table class="auditor-table">
+                    <thead>
+                        <tr>
+                            <th>Shipment</th>
+                            <th>Target URL</th>
+                            <th>Status Code</th>
+                            <th>Success</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditor-logs-body">
+                        <tr>
+                            <td colspan="5" class="text-center">No logs fetched. Query a shipment to view outbound JSON deliveries.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Files -->
+    <script src="app.js"></script>
+</body>
+</html>
