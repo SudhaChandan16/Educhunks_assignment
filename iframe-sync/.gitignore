@@ -1,0 +1,11 @@
+# Local dependency directory
+node_modules/
+
+# Production build output
+dist/
+
+# Vite temporary / cache folders
+.vite/
+
+# Local logs
+*.log

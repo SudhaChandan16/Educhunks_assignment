@@ -1,0 +1,252 @@
+/* --- Editor Iframe Stylesheet --- */
+:root {
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  /* Iframe Theme (Dark Mode) */
+  --bg-editor: #0c0f18;
+  --bg-toolbar: #131724;
+  --bg-canvas: #090b11;
+  --border-color: rgba(255, 255, 255, 0.08);
+
+  --text-active: #ffffff;
+  --text-inactive: #9aa5b8;
+  --text-muted: #4e5b72;
+  
+  --accent-cyan: #06b6d4;
+  --accent-pink: #ec4899;
+  --accent-blue: #3b82f6;
+  --accent-purple: #a855f7;
+  --accent-green: #10b981;
+}
+
+/* --- Resets --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-editor);
+  color: var(--text-active);
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.editor-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+}
+
+/* --- Editor Header --- */
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 1rem;
+  background: var(--bg-toolbar);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.editor-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.editor-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-inactive);
+}
+
+.pulse-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--text-muted);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.pulse-indicator.sync-tx {
+  background-color: var(--accent-blue);
+  box-shadow: 0 0 10px var(--accent-blue), 0 0 20px var(--accent-blue);
+}
+
+.pulse-indicator.sync-rx {
+  background-color: var(--accent-green);
+  box-shadow: 0 0 10px var(--accent-green), 0 0 20px var(--accent-green);
+}
+
+.editor-status-text {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* --- Toolbar --- */
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  background: var(--bg-toolbar);
+  border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+.tool-btn {
+  background: transparent;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--text-inactive);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 0.95rem;
+}
+
+.tool-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-active);
+}
+
+.tool-btn:active {
+  transform: scale(0.95);
+}
+
+/* Button specific styling */
+.tool-btn strong { font-weight: 800; }
+.tool-btn em { font-style: italic; }
+.tool-btn s { text-decoration: line-through; }
+
+/* Active toolbar states */
+.tool-btn.active#btn-bold {
+  color: var(--accent-cyan);
+  background: rgba(6, 182, 212, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.25);
+}
+
+.tool-btn.active#btn-italic {
+  color: var(--accent-blue);
+  background: rgba(59, 130, 246, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
+}
+
+.tool-btn.active#btn-strikethrough {
+  color: var(--accent-pink);
+  background: rgba(236, 72, 153, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.25);
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--border-color);
+  margin: 0 0.25rem;
+}
+
+/* --- Editor Canvas --- */
+.editor-canvas {
+  flex: 1;
+  background-color: var(--bg-canvas);
+  padding: 1.5rem;
+  outline: none;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-active);
+  overflow-y: auto;
+  word-wrap: break-word;
+  transition: box-shadow 0.2s, background-color 0.2s;
+  position: relative;
+}
+
+/* Focus State */
+.editor-canvas:focus {
+  box-shadow: inset 0 0 0 1px rgba(0, 102, 255, 0.15);
+}
+
+/* Custom CSS Placeholder */
+.editor-canvas[contenteditable="true"]:empty:not(:focus)::before {
+  content: attr(placeholder);
+  color: var(--text-muted);
+  font-style: italic;
+  pointer-events: none;
+  display: block;
+}
+
+/* Text Element Styling inside Editor */
+.editor-canvas p {
+  margin-bottom: 0.75rem;
+}
+
+.editor-canvas strong {
+  font-weight: 700;
+  color: #fff;
+}
+
+.editor-canvas em {
+  font-style: italic;
+}
+
+.editor-canvas s {
+  text-decoration: line-through;
+  color: var(--text-inactive);
+}
+
+/* Sync Receipt Flash Animations */
+@keyframes rx-flash {
+  0% {
+    background-color: rgba(16, 185, 129, 0.08);
+    box-shadow: inset 0 0 0 1px var(--accent-green);
+  }
+  100% {
+    background-color: var(--bg-canvas);
+    box-shadow: none;
+  }
+}
+
+.editor-canvas.sync-flash-rx {
+  animation: rx-flash 0.5s ease-out;
+}
+
+@keyframes tx-flash {
+  0% {
+    box-shadow: inset 0 0 0 1px var(--accent-blue);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+
+.editor-canvas.sync-flash-tx {
+  animation: tx-flash 0.5s ease-out;
+}
+
+/* Scrollbars */
+.editor-canvas::-webkit-scrollbar {
+  width: 6px;
+}
+.editor-canvas::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+.editor-canvas::-webkit-scrollbar-thumb {
+  background: var(--bg-toolbar);
+  border-radius: 3px;
+}
+.editor-canvas::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.1);
+}

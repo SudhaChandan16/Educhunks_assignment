@@ -1,0 +1,24 @@
+{
+  "name": "iframe-rich-text-sync",
+  "version": "1.0.0",
+  "description": "Bidirectional Rich Text Sync Across Iframes via postMessage",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "postmessage",
+    "iframe",
+    "rich-text",
+    "editor",
+    "sync",
+    "realtime"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}

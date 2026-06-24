@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rich Text Sync Editor</title>
+  <!-- Google Fonts: Outfit & Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/styles/editor.css">
+</head>
+<body>
+  <div class="editor-container">
+    <!-- Editor Header -->
+    <header class="editor-header">
+      <div class="editor-identity">
+        <span class="pulse-indicator" id="sync-indicator"></span>
+        <span class="editor-name" id="editor-title">Editor Frame</span>
+      </div>
+      <div class="editor-status-text" id="status-text">Synced</div>
+    </header>
+
+    <!-- Formatting Toolbar -->
+    <div class="editor-toolbar">
+      <button class="tool-btn" id="btn-bold" title="Bold (Ctrl+B)">
+        <strong>B</strong>
+      </button>
+      <button class="tool-btn" id="btn-italic" title="Italic (Ctrl+I)">
+        <em>I</em>
+      </button>
+      <button class="tool-btn" id="btn-strikethrough" title="Strikethrough">
+        <s>S</s>
+      </button>
+      <div class="divider"></div>
+      <button class="tool-btn" id="btn-undo" title="Undo (Ctrl+Z)">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7v6h6"></path>
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+        </svg>
+      </button>
+      <button class="tool-btn" id="btn-redo" title="Redo (Ctrl+Y)">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 7v6h-6"></path>
+          <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path>
+        </svg>
+      </button>
+      <div class="divider"></div>
+      <button class="tool-btn" id="btn-clear" title="Remove Formatting">
+        <span style="font-family: var(--font-mono); font-size: 0.75rem;">&lt;/&gt;</span>
+      </button>
+    </div>
+
+    <!-- Text Workspace -->
+    <div 
+      class="editor-canvas" 
+      id="editor-canvas" 
+      contenteditable="true" 
+      placeholder="Type here and apply formatting..."
+    ></div>
+  </div>
+
+  <!-- Editor Script -->
+  <script type="module" src="/js/editor.js"></script>
+</body>
+</html>

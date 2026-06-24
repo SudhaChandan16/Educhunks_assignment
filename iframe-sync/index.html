@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sync Matrix - Bidirectional Rich Text Sync</title>
+  <!-- Google Fonts: Outfit & Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/styles/host.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">
+          <h1>SYNC MATRIX</h1>
+          <p>Bidirectional Real-Time Rich Text Sync Across Isolated Iframes</p>
+        </div>
+      </div>
+      
+      <!-- System Controls & Indicators -->
+      <div class="system-status">
+        <div class="status-indicator">
+          <span class="pulse-dot green"></span>
+          <span class="status-label">Broker Active</span>
+        </div>
+        
+        <div class="origin-config">
+          <label class="switch-container">
+            <input type="checkbox" id="origin-check" checked>
+            <span class="slider"></span>
+          </label>
+          <span class="config-label" title="Validate source origin of incoming postMessage events">Origin Validation</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace: Split View for Iframes -->
+    <main class="workspace-grid">
+      <!-- Frame A (Alpha) -->
+      <div class="frame-card" id="card-alpha">
+        <div class="frame-card-header">
+          <div class="frame-title">
+            <span class="badge alpha">FRAME ALPHA</span>
+            <span class="frame-src">src: editor.html?id=alpha</span>
+          </div>
+          <div class="sync-leds">
+            <div class="led-group">
+              <span class="led-label">TX</span>
+              <span class="led-dot blue" id="led-tx-alpha"></span>
+            </div>
+            <div class="led-group">
+              <span class="led-label">RX</span>
+              <span class="led-dot green" id="led-rx-alpha"></span>
+            </div>
+          </div>
+        </div>
+        <div class="iframe-wrapper">
+          <iframe id="iframe-alpha" src="/editor.html?id=alpha" title="Editor Alpha"></iframe>
+        </div>
+      </div>
+
+      <!-- Frame B (Beta) -->
+      <div class="frame-card" id="card-beta">
+        <div class="frame-card-header">
+          <div class="frame-title">
+            <span class="badge beta">FRAME BETA</span>
+            <span class="frame-src">src: editor.html?id=beta</span>
+          </div>
+          <div class="sync-leds">
+            <div class="led-group">
+              <span class="led-label">TX</span>
+              <span class="led-dot blue" id="led-tx-beta"></span>
+            </div>
+            <div class="led-group">
+              <span class="led-label">RX</span>
+              <span class="led-dot green" id="led-rx-beta"></span>
+            </div>
+          </div>
+        </div>
+        <div class="iframe-wrapper">
+          <iframe id="iframe-beta" src="/editor.html?id=beta" title="Editor Beta"></iframe>
+        </div>
+      </div>
+    </main>
+
+    <!-- Host Developer Terminal / Action Log -->
+    <section class="terminal-panel">
+      <div class="terminal-header">
+        <div class="terminal-title">
+          <span class="terminal-icon">&gt;_</span>
+          <h2>Message Broker Live Stream (postMessage Action Log)</h2>
+        </div>
+        <div class="terminal-actions">
+          <select id="log-filter" class="terminal-select">
+            <option value="all">Filter: All Events</option>
+            <option value="alpha">Filter: Frame Alpha</option>
+            <option value="beta">Filter: Frame Beta</option>
+          </select>
+          <button id="clear-logs" class="btn btn-secondary">Clear Terminal</button>
+          <button id="export-logs" class="btn btn-secondary">Export JSON</button>
+        </div>
+      </div>
+      <div class="terminal-body">
+        <div class="table-container">
+          <table class="terminal-table">
+            <thead>
+              <tr>
+                <th style="width: 12%;">Timestamp</th>
+                <th style="width: 10%;">Sender</th>
+                <th style="width: 12%;">Type</th>
+                <th style="width: 12%;">Action</th>
+                <th style="width: 10%;">Payload Size</th>
+                <th style="width: 44%;">Content Preview (HTML)</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody">
+              <tr class="empty-row">
+                <td colspan="6">No postMessage transactions registered yet. Type or format text in either editor...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal" id="details-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Transaction Details</h3>
+        <button class="close-btn" id="close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <pre><code id="modal-json" class="json-code"></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host Script -->
+  <script type="module" src="/js/host.js"></script>
+</body>
+</html>
